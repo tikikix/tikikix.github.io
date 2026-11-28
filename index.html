@@ -115,7 +115,7 @@ footer{color:var(--muted2);font-size:12px;text-align:center;margin-top:24px;line
     <ol>
       <li>モンストでクエストの「URLでマルチを募集」→ <b>「URLをコピー」</b> を押す</li>
       <li>このページの空きスロットをタップして、名前とコピーしたURLを貼って保存</li>
-      <li>次回からは <b>名前の大きなボタンをタップするだけ</b> で、そのままマルチ受付画面に切り替わります（確認なしで即移動します）</li>
+      <li>次回からは <b>名前の大きなボタンをタップするだけ</b> で、別タブでマルチ受付画面が開きます。<b>このページ自体は残る</b>ので、使い終わって戻ってきてもそのまま使えます（開いたタブは数秒後に自動で閉じます。空白のタブが残っていたら手で閉じてOKです）</li>
     </ol>
     <div class="fixed">✅ 募集URLは常に固定されています。登録は端末・アカウントごとに1回だけでOKです。自分の端末のボタンを押しても受付画面に切り替わるので、ホスト側でもそのまま使えます。</div>
     <h3>4端末への広げ方（LINE不要）</h3>
@@ -339,7 +339,7 @@ function render(){
         '<button type="button" class="goBtn" aria-label="'+esc(item.name)+'でマルチする">' +
           '<span class="goTop"><span class="goLabel">▶ マルチ</span><span class="goName">'+esc(item.name)+'</span></span>' +
           memoHtml +
-          '<span class="goHint">タップで<b>即・受付画面へ移動</b>します</span>' +
+          '<span class="goHint">タップで<b>別タブで受付画面</b>が開きます（このページは残ります）</span>' +
         '</button>' +
         '<div class="meta"><span>最終使用：'+esc(fmtDate(item.lastUsed))+'</span><span class="url">'+esc(item.url)+'</span></div>' +
         '<div class="actions">' +
@@ -351,7 +351,8 @@ function render(){
       wrap.querySelector('.goBtn').addEventListener('click', function(){
         item.lastUsed = new Date().toISOString();
         data[idx] = item; save(data);
-        window.location.assign(item.url);
+        openMulti(item.url);
+        render();
       });
       wrap.querySelectorAll('.act').forEach(function(btn){
         btn.addEventListener('click', function(){
@@ -364,6 +365,20 @@ function render(){
       });
       slotsEl.appendChild(wrap);
     })(i);
+  }
+}
+
+/* マルチURLを開く：このページは残したまま別タブで開き、数秒後にそのタブを自動で閉じる。
+   以前はこのページ自体が移動していたため、アプリ起動後に about:blank のタブだけが残ってしまっていた。 */
+function openMulti(url){
+  var w = null;
+  try{ w = window.open(url, '_blank'); }catch(e){}
+  if(w){
+    toast('マルチ受付を開きました。このページは残ります');
+    setTimeout(function(){ try{ w.close(); }catch(e){} }, 3000);
+  } else {
+    /* ポップアップがブロックされた場合は、今まで通りこのタブで開く */
+    window.location.assign(url);
   }
 }
 
