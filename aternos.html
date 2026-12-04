@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aternos起動ボタン</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    background: #0b1026;
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+  }
+  .addr { color: #8fd0ff; font-size: 15px; margin-bottom: 8px; }
+  h1 { font-size: 20px; font-weight: 600; margin-bottom: 32px; color: #cfd8ff; }
+  button {
+    background: #2f9e44;
+    color: #fff;
+    border: none;
+    border-radius: 20px;
+    padding: 28px 36px;
+    font-size: 26px;
+    font-weight: 700;
+    width: 100%;
+    max-width: 420px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(47,158,68,.45);
+  }
+  button:active { transform: scale(.97); }
+  .status { margin-top: 24px; font-size: 16px; min-height: 24px; color: #ffe08a; }
+  .hint { margin-top: 32px; font-size: 13px; line-height: 1.7; color: #9aa5cc; max-width: 420px; }
+</style>
+</head>
+<body>
+  <div class="addr">shoin4th.aternos.me</div>
+  <h1>Aternos サーバー起動</h1>
+  <button id="btn">▶ Museに起動を頼む</button>
+  <div class="status" id="status"></div>
+  <div class="hint">
+    ボタンを押すと、Museへの指示文がコピーされて Muse が開きます。<br>
+    Museの入力欄に貼り付けて送信すれば、サーバー起動を始めます。
+  </div>
+<script>
+  const TEXT = "Aternosのサーバー shoin4th.aternos.me を起動して";
+  const status = document.getElementById("status");
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); return true; }
+    catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = t;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (_) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+  }
+  document.getElementById("btn").addEventListener("click", async () => {
+    const ok = await copyText(TEXT);
+    status.textContent = ok
+      ? "コピーしました。Museが開いたら貼り付けて送信してね"
+      : "コピーできなかった場合は、この文を手で入力してね：「" + TEXT + "」";
+    setTimeout(() => { window.open("https://muse.ai", "_blank"); }, 600);
+  });
+</script>
+</body>
+</html>
